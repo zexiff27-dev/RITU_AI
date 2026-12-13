@@ -276,13 +276,18 @@ let speechEnabled = true;
 function speak(text){
     if(!speechEnabled) return;
 
-    window.speechSynthesis.cancel();
+    if (window.RITU && typeof RITU.speak === "function") {
+        RITU.speak(String(text));
+        return;
+    }
 
-    let msg = new SpeechSynthesisUtterance(text);
-    msg.lang = "hi-IN";
-    msg.rate = 1;
-
-    window.speechSynthesis.speak(msg);
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        let msg = new SpeechSynthesisUtterance(String(text));
+        msg.lang = "hi-IN";
+        msg.rate = 1;
+        window.speechSynthesis.speak(msg);
+    }
 }
 
 async function ask(){
@@ -350,6 +355,7 @@ function listen(){
 function stopVoice(){
     speechEnabled = false;
     window.speechSynthesis.cancel();
+    if (window.RITU) RITU.stop();
 
     if(recognition) recognition.stop();
 
